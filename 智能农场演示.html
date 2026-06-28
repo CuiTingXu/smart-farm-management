@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能农场管理系统 - 演示版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .farm-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            padding: 20px;
+            background: #f0f8e8;
+            border-radius: 10px;
+            border: 3px solid #8BC34A;
+        }
+        
+        .farm-cell {
+            width: 80px;
+            height: 80px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fff;
+            font-size: 2em;
+        }
+        
+        .farm-cell:hover {
+            border-color: #4CAF50;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .farm-cell.planted {
+            background: #e8f5e8;
+            border-color: #4CAF50;
+        }
+        
+        .farm-cell.mature {
+            background: #fff3cd;
+            border-color: #ffc107;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #ffc107; }
+            to { box-shadow: 0 0 20px #ffc107; }
+        }
+        
+        .control-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .status-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .status-info h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .btn-plant {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-plant:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .btn-water {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-water:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+        
+        .btn-fertilize {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .btn-fertilize:hover {
+            background: #F57C00;
+            transform: translateY(-2px);
+        }
+        
+        .btn-harvest {
+            background: #FFC107;
+            color: #333;
+        }
+        
+        .btn-harvest:hover {
+            background: #FFB300;
+            transform: translateY(-2px);
+        }
+        
+        .weather-display {
+            text-align: center;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #ffc107;
+        }
+        
+        .weather-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .knowledge-section {
+            background: #f0f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #90CAF9;
+        }
+        
+        .knowledge-section h3 {
+            color: #1565C0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .quiz-btn {
+            width: 100%;
+            padding: 15px;
+            background: #1976D2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-btn:hover {
+            background: #1565C0;
+            transform: translateY(-2px);
+        }
+        
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .message.show {
+            transform: translateX(0);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f5e8;
+            border-radius: 10px;
+            color: #2E7D32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 智能农场管理系统 🌾</h1>
+            <p>科技助农 • 创新未来 • 绿色发展</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="farm-section">
+                <div class="farm-grid" id="farmGrid">
+                    <!-- 农田格子将通过JavaScript生成 -->
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="status-info">
+                    <h3>📊 农场状态</h3>
+                    <div class="status-item">
+                        <span>💰 金币:</span>
+                        <span id="money">1000</span>
+                    </div>
+                    <div class="status-item">
+                        <span>⭐ 经验:</span>
+                        <span id="experience">0</span>
+                    </div>
+                    <div class="status-item">
+                        <span>🕒 时间:</span>
+                        <span id="gameTime">0</span>
+                    </div>
+                    <div class="status-item">
+                        <span>🌱 作物数:</span>
+                        <span id="cropCount">0</span>
+                    </div>
+                </div>
+                
+                <div class="weather-display">
+                    <div class="weather-icon" id="weatherIcon">☀️</div>
+                    <div id="weatherText">晴朗天气</div>
+                    <div id="seasonText">春季</div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-plant" onclick="selectAction('plant')">🌱 播种</button>
+                    <button class="btn btn-water" onclick="selectAction('water')">💧 浇水</button>
+                    <button class="btn btn-fertilize" onclick="selectAction('fertilize')">🧪 施肥</button>
+                    <button class="btn btn-harvest" onclick="selectAction('harvest')">🌾 收获</button>
+                </div>
+                
+                <div class="knowledge-section">
+                    <h3>🎓 农业知识问答</h3>
+                    <button class="quiz-btn" onclick="startQuiz()">开始答题赚金币</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>项目主题：科技助农</strong></p>
+            <p>通过智能农场管理系统，学习现代农业技术，培养计算思维能力</p>
+            <p>体现创新、探索、实践的教育理念，助力乡村振兴和可持续发展</p>
+        </div>
+    </div>
+    
+    <div class="message" id="message"></div>
+    
+    <script>
+        // 游戏状态
+        let gameState = {
+            money: 1000,
+            experience: 0,
+            gameTime: 0,
+            selectedAction: 'plant',
+            weather: 0, // 0-晴天, 1-多云, 2-雨天, 3-干旱
+            season: 0,  // 0-春, 1-夏, 2-秋, 3-冬
+            crops: {}
+        };
+        
+        // 天气和季节数据
+        const weatherData = [
+            { icon: '☀️', text: '晴朗天气', effect: 'normal' },
+            { icon: '☁️', text: '多云天气', effect: 'slow' },
+            { icon: '🌧️', text: '雨天', effect: 'water' },
+            { icon: '🌵', text: '干旱天气', effect: 'dry' }
+        ];
+        
+        const seasonData = [
+            { text: '春季', effect: 'growth' },
+            { text: '夏季', effect: 'hot' },
+            { text: '秋季', effect: 'harvest' },
+            { text: '冬季', effect: 'cold' }
+        ];
+        
+        // 作物生长阶段
+        const cropStages = ['🌱', '🌿', '🌾', '🌽'];
+        
+        // 农业知识问答题库
+        const quizQuestions = [
+            {
+                question: "水稻的主要生长季节是？",
+                options: ["A. 春夏季", "B. 秋冬季", "C. 全年"],
+                correct: 0,
+                explanation: "水稻主要在春夏季生长，需要充足的阳光和水分。"
+            },
+            {
+                question: "现代农业中，哪种技术可以精确控制灌溉？",
+                options: ["A. 滴灌技术", "B. 漫灌技术", "C. 喷灌技术"],
+                correct: 0,
+                explanation: "滴灌技术可以精确控制水量，节约用水，提高效率。"
+            },
+            {
+                question: "有机农业的核心理念是什么？",
+                options: ["A. 高产量", "B. 环境友好", "C. 低成本"],
+                correct: 1,
+                explanation: "有机农业注重环境保护和可持续发展。"
+            },
+            {
+                question: "智能农业中常用的传感器技术包括？",
+                options: ["A. 土壤湿度传感器", "B. 温度传感器", "C. 以上都是"],
+                correct: 2,
+                explanation: "智能农业综合运用多种传感器技术进行精准管理。"
+            },
+            {
+                question: "轮作的主要目的是什么？",
+                options: ["A. 增加产量", "B. 保持土壤肥力", "C. 节约成本"],
+                correct: 1,
+                explanation: "轮作可以保持土壤肥力，减少病虫害，实现可持续发展。"
+            }
+        ];
+        
+        // 初始化游戏
+        function initGame() {
+            createFarmGrid();
+            updateDisplay();
+            startGameLoop();
+        }
+        
+        // 创建农田网格
+        function createFarmGrid() {
+            const farmGrid = document.getElementById('farmGrid');
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'farm-cell';
+                cell.id = `cell-${i}`;
+                cell.onclick = () => performAction(i);
+                farmGrid.appendChild(cell);
+            }
+        }
+        
+        // 选择操作
+        function selectAction(action) {
+            gameState.selectedAction = action;
+            showMessage(`已选择：${getActionName(action)}`);
+        }
+        
+        // 获取操作名称
+        function getActionName(action) {
+            const names = {
+                plant: '播种',
+                water: '浇水',
+                fertilize: '施肥',
+                harvest: '收获'
+            };
+            return names[action] || '未知操作';
+        }
+        
+        // 执行农场操作
+        function performAction(cellIndex) {
+            const cell = document.getElementById(`cell-${cellIndex}`);
+            const crop = gameState.crops[cellIndex];
+            
+            switch (gameState.selectedAction) {
+                case 'plant':
+                    if (!crop && gameState.money >= 50) {
+                        gameState.crops[cellIndex] = {
+                            stage: 0,
+                            health: 80,
+                            water: 60,
+                            nutrition: 50,
+                            plantTime: gameState.gameTime
+                        };
+                        gameState.money -= 50;
+                        cell.textContent = cropStages[0];
+                        cell.classList.add('planted');
+                        showMessage('播种成功！消耗50金币');
+                    } else if (crop) {
+                        showMessage('这里已经种植了作物！');
+                    } else {
+                        showMessage('金币不足！需要50金币');
+                    }
+                    break;
+                    
+                case 'water':
+                    if (crop) {
+                        crop.water = Math.min(100, crop.water + 30);
+                        crop.health = Math.min(100, crop.health + 5);
+                        showMessage('浇水成功！作物更健康了');
+                    } else {
+                        showMessage('这里没有作物需要浇水！');
+                    }
+                    break;
+                    
+                case 'fertilize':
+                    if (crop && gameState.money >= 30) {
+                        crop.nutrition = Math.min(100, crop.nutrition + 40);
+                        crop.health = Math.min(100, crop.health + 10);
+                        gameState.money -= 30;
+                        showMessage('施肥成功！消耗30金币');
+                    } else if (!crop) {
+                        showMessage('这里没有作物需要施肥！');
+                    } else {
+                        showMessage('金币不足！需要30金币');
+                    }
+                    break;
+                    
+                case 'harvest':
+                    if (crop && crop.stage === 3) {
+                        const harvestAmount = Math.floor(crop.health / 10);
+                        const income = harvestAmount * 15;
+                        gameState.money += income;
+                        gameState.experience += 10;
+                        delete gameState.crops[cellIndex];
+                        cell.textContent = '';
+                        cell.classList.remove('planted', 'mature');
+                        showMessage(`收获成功！获得${harvestAmount}个作物，收入${income}金币`);
+                    } else if (!crop) {
+                        showMessage('这里没有作物可以收获！');
+                    } else {
+                        showMessage('作物还未成熟，无法收获！');
+                    }
+                    break;
+            }
+            
+            updateDisplay();
+        }
+        
+        // 开始知识问答
+        function startQuiz() {
+            const randomQuestion = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+            const answer = prompt(
+                `🎓 农业知识问答\n\n${randomQuestion.question}\n\n${randomQuestion.options.join('\n')}\n\n请输入答案（A、B或C）：`
+            );
+            
+            if (answer) {
+                const userAnswer = answer.toUpperCase().charCodeAt(0) - 65; // A=0, B=1, C=2
+                if (userAnswer === randomQuestion.correct) {
+                    gameState.money += 50;
+                    gameState.experience += 5;
+                    showMessage(`回答正确！获得50金币和5经验值\n\n💡 ${randomQuestion.explanation}`);
+                } else {
+                    const correctLetter = String.fromCharCode(65 + randomQuestion.correct);
+                    showMessage(`回答错误！正确答案是${correctLetter}\n\n💡 ${randomQuestion.explanation}`);
+                }
+                updateDisplay();
+            }
+        }
+        
+        // 游戏主循环
+        function startGameLoop() {
+            setInterval(() => {
+                gameState.gameTime++;
+                
+                // 天气变化
+                if (gameState.gameTime % 10 === 0) {
+                    gameState.weather = Math.floor(Math.random() * 4);
+                }
+                
+                // 季节变化
+                if (gameState.gameTime % 40 === 0) {
+                    gameState.season = (gameState.season + 1) % 4;
+                }
+                
+                // 作物生长和状态更新
+                updateCrops();
+                updateDisplay();
+            }, 2000);
+        }
+        
+        // 更新作物状态
+        function updateCrops() {
+            Object.keys(gameState.crops).forEach(cellIndex => {
+                const crop = gameState.crops[cellIndex];
+                const cell = document.getElementById(`cell-${cellIndex}`);
+                
+                // 消耗水分和营养
+                crop.water = Math.max(0, crop.water - 2);
+                crop.nutrition = Math.max(0, crop.nutrition - 1);
+                
+                // 健康状态计算
+                if (crop.water < 20) crop.health = Math.max(0, crop.health - 5);
+                if (crop.nutrition < 20) crop.health = Math.max(0, crop.health - 3);
+                
+                // 天气影响
+                if (gameState.weather === 2) { // 雨天
+                    crop.water = Math.min(100, crop.water + 10);
+                } else if (gameState.weather === 3) { // 干旱
+                    crop.water = Math.max(0, crop.water - 5);
+                }
+                
+                // 生长阶段更新
+                if (crop.health > 60 && gameState.gameTime - crop.plantTime > (crop.stage + 1) * 8) {
+                    if (crop.stage < 3) {
+                        crop.stage++;
+                        cell.textContent = cropStages[crop.stage];
+                        if (crop.stage === 3) {
+                            cell.classList.add('mature');
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('money').textContent = gameState.money;
+            document.getElementById('experience').textContent = gameState.experience;
+            document.getElementById('gameTime').textContent = gameState.gameTime;
+            document.getElementById('cropCount').textContent = Object.keys(gameState.crops).length;
+            
+            const weather = weatherData[gameState.weather];
+            document.getElementById('weatherIcon').textContent = weather.icon;
+            document.getElementById('weatherText').textContent = weather.text;
+            document.getElementById('seasonText').textContent = seasonData[gameState.season].text;
+        }
+        
+        // 显示消息
+        function showMessage(text) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.classList.add('show');
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 启动游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
